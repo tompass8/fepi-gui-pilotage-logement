@@ -1,6 +1,7 @@
 // Crée un compte (Auth) et sa fiche « utilisateurs » avec son rôle.
 // Usage : npm run creer-compte -- --email a@b.gn --mot-de-passe xxxxxx --nom Halimatou --role editrice
 import { parseArgs } from 'node:util';
+import { initialiserAdmin } from './admin.js';
 
 const { values } = parseArgs({
   options: {
@@ -32,24 +33,14 @@ if (motDePasse.length < 6) {
   process.exit(1);
 }
 
-// Émulateurs locaux : à fixer avant de charger firebase-admin.
-process.env.FIREBASE_AUTH_EMULATOR_HOST = '127.0.0.1:9099';
-process.env.FIRESTORE_EMULATOR_HOST = '127.0.0.1:8080';
-
-const { initializeApp } = await import('firebase-admin/app');
-const { getAuth } = await import('firebase-admin/auth');
-const { getFirestore } = await import('firebase-admin/firestore');
-
-initializeApp({ projectId: 'demo-pilotage-logement' });
+const { auth, db } = await initialiserAdmin();
 
 try {
-  const { uid } = await getAuth().createUser({ email, password: motDePasse, displayName: nom });
-  await getFirestore().doc(`utilisateurs/${uid}`).set({ nom, role });
+  const { uid } = await auth.createUser({ email, password: motDePasse, displayName: nom });
+  await db.doc(`utilisateurs/${uid}`).set({ nom, role });
   console.log(`Compte créé : ${email} (${role})`);
 } catch (e) {
   if (e.code === 'auth/email-already-exists') console.error(`Un compte existe déjà pour ${email}.`);
-  else if (e.code === 'app/network-error' || /ECONNREFUSED/.test(e.message))
-    console.error("Les émulateurs ne tournent pas : lancez d'abord « npm run emulateurs ».");
   else console.error(e.message);
   process.exit(1);
 }

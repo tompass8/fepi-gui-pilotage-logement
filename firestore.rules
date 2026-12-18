@@ -4,6 +4,8 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
+    // ---------- Qui est connectée ----------
+
     function connectee() {
       return request.auth != null;
     }
@@ -21,10 +23,98 @@ service cloud.firestore {
       return autorisee() && get(ficheUtilisatrice()).data.role == 'editrice';
     }
 
+    // ---------- Outils de validation ----------
+
+    function donnees() {
+      return request.resource.data;
+    }
+
+    // Toute écriture porte l'heure du serveur.
+    function horodatee() {
+      return donnees().modifieLe == request.time;
+    }
+
+    function champsModifies() {
+      return donnees().diff(resource.data).affectedKeys();
+    }
+
+    function texte(valeur, min, max) {
+      return valeur is string && valeur.size() >= min && valeur.size() <= max;
+    }
+
+    function entierOuNull(valeur) {
+      return valeur == null || valeur is int;
+    }
+
+    function phaseExiste(phaseId) {
+      return phaseId is string && exists(/databases/$(database)/documents/phases/$(phaseId));
+    }
+
+    // ---------- Comptes ----------
+
     // Les fiches sont créées par Tom (script), jamais depuis l'appli.
     match /utilisateurs/{uid} {
       allow read: if connectee() && request.auth.uid == uid;
       allow write: if false;
+    }
+
+    // ---------- Feuille de route ----------
+
+    match /parametres/{id} {
+      allow read: if autorisee();
+      allow update: if editrice() && id == 'mission' && horodatee()
+        && champsModifies().hasOnly(['dateDebut', 'modifieLe'])
+        && donnees().dateDebut is string
+        && donnees().dateDebut.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
+    }
+
+    // Les 5 phases sont créées par le script d'initialisation ; on ne peut que les modifier.
+    match /phases/{id} {
+      allow read: if autorisee();
+      allow update: if editrice() && horodatee()
+        && champsModifies().hasOnly(['nom', 'livrable', 'debutJours', 'finJours', 'modifieLe'])
+        && texte(donnees().nom, 1, 100)
+        && texte(donnees().livrable, 0, 300)
+        && donnees().debutJours is int
+        && donnees().finJours is int
+        && donnees().debutJours <= donnees().finJours;
+    }
+
+    function tacheValide() {
+      let d = donnees();
+      return d.keys().hasOnly(['phaseId', 'libelle', 'faite', 'echeanceJours', 'ordre', 'faiteLe', 'creeLe', 'modifieLe'])
+        && d.keys().hasAll(['phaseId', 'libelle', 'faite', 'ordre'])
+        && texte(d.libelle, 1, 200)
+        && d.faite is bool
+        && entierOuNull(d.get('echeanceJours', null))
+        && d.ordre is number
+        && (d.get('faiteLe', null) == null || d.faiteLe is string)
+        && phaseExiste(d.phaseId);
+    }
+
+    match /taches/{id} {
+      allow read: if autorisee();
+      allow create: if editrice() && horodatee() && donnees().creeLe == request.time && tacheValide();
+      allow update: if editrice() && horodatee() && tacheValide();
+      allow delete: if editrice();
+    }
+
+    function jalonValide() {
+      let d = donnees();
+      return d.keys().hasOnly(['phaseId', 'libelle', 'statut', 'echeanceJours', 'ordre', 'creeLe', 'modifieLe'])
+        && d.keys().hasAll(['phaseId', 'libelle', 'statut', 'echeanceJours', 'ordre'])
+        && texte(d.libelle, 1, 200)
+        && d.statut in ['pas_commence', 'en_cours', 'fait']
+        && d.echeanceJours is int
+        && d.ordre is number
+        && phaseExiste(d.phaseId);
+    }
+
+    match /jalons/{id} {
+      allow read: if autorisee();
+      allow create: if editrice() && horodatee() && donnees().creeLe == request.time && jalonValide();
+      allow update: if editrice() && horodatee() && jalonValide();
+      allow delete: if editrice();
     }
   }
 }

@@ -1,27 +1,17 @@
-import { readFileSync } from 'node:fs';
 import { afterAll, beforeAll, beforeEach, test } from 'vitest';
-import { assertFails, assertSucceeds, initializeTestEnvironment } from '@firebase/rules-unit-testing';
+import { assertFails, assertSucceeds } from '@firebase/rules-unit-testing';
 import { doc, getDoc, setDoc, updateDoc } from 'firebase/firestore';
+import { preparerEnvironnement, remettreAZero } from './outils.js';
 
 let env;
 
 beforeAll(async () => {
-  env = await initializeTestEnvironment({
-    projectId: 'demo-pilotage-logement',
-    firestore: { rules: readFileSync('firestore.rules', 'utf8'), host: '127.0.0.1', port: 8080 },
-  });
+  env = await preparerEnvironnement();
 });
 
 afterAll(() => env.cleanup());
 
-beforeEach(async () => {
-  await env.clearFirestore();
-  await env.withSecurityRulesDisabled(async (ctx) => {
-    const db = ctx.firestore();
-    await setDoc(doc(db, 'utilisateurs/halimatou'), { nom: 'Halimatou', role: 'editrice' });
-    await setDoc(doc(db, 'utilisateurs/lecteur'), { nom: 'Lecteur', role: 'lecture' });
-  });
-});
+beforeEach(() => remettreAZero(env));
 
 const bd = (uid) => env.authenticatedContext(uid).firestore();
 

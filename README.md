@@ -16,6 +16,13 @@ npm run emulateurs     # terminal 1 : base de données et connexion locales (int
 npm run dev            # terminal 2 : l'application sur http://localhost:5173
 ```
 
+La première fois seulement, pendant que les émulateurs tournent :
+
+```
+npm run init-donnees   # crée la feuille de route préremplie (refuse si elle existe déjà)
+npm run creer-compte -- --email halimatou@exemple.gn --mot-de-passe Logement2026 --nom Halimatou --role editrice
+```
+
 Les données des émulateurs sont gardées dans `.emulateurs/` quand on les arrête avec Ctrl+C.
 
 ## Tests
