@@ -5,6 +5,7 @@ import Bandeau from './composants/Bandeau.jsx';
 import MiseAJour from './composants/MiseAJour.jsx';
 import Connexion from './ecrans/Connexion.jsx';
 import PasAcces from './ecrans/PasAcces.jsx';
+import AttenteReseau from './ecrans/AttenteReseau.jsx';
 import Accueil from './ecrans/Accueil.jsx';
 import FeuilleDeRoute from './ecrans/FeuilleDeRoute.jsx';
 import Programmes from './ecrans/Programmes.jsx';
@@ -16,6 +17,7 @@ function Ecrans() {
   if (etat === 'chargement') return <p className="chargement">Chargement…</p>;
   if (etat === 'deconnectee') return <Connexion />;
   if (etat === 'sans_acces') return <PasAcces />;
+  if (etat === 'attente_reseau') return <AttenteReseau />;
   return (
     <div className="mise-en-page">
       <Navigation />

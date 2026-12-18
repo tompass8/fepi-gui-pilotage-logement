@@ -4,6 +4,7 @@ import { doc, onSnapshot } from 'firebase/firestore';
 import { auth, db } from '../firebase.js';
 import { etatSession } from './etatSession.js';
 import { messageErreur } from './messages.js';
+import { useEtatReseau } from './reseau.js';
 
 const SessionContext = createContext(null);
 
@@ -35,7 +36,8 @@ export function SessionProvider({ children }) {
     );
   }, [utilisateur]);
 
-  const etat = etatSession({ utilisateur, profil });
+  const horsLigne = useEtatReseau() === 'hors_ligne';
+  const etat = etatSession({ utilisateur, profil, horsLigne });
   const connectee = etat === 'connectee';
 
   const valeur = {
