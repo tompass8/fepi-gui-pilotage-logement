@@ -8,7 +8,7 @@ import Connexion from './ecrans/Connexion.jsx';
 import PasAcces from './ecrans/PasAcces.jsx';
 import AttenteReseau from './ecrans/AttenteReseau.jsx';
 import Accueil from './ecrans/Accueil.jsx';
-import FeuilleDeRoute from './ecrans/FeuilleDeRoute.jsx';
+import FeuilleDeRoute from './ecrans/feuille-de-route/FeuilleDeRoute.jsx';
 import Programmes from './ecrans/Programmes.jsx';
 import Reglages from './ecrans/Reglages.jsx';
 
