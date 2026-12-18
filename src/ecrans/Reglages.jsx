@@ -1,11 +1,11 @@
-import { useRef } from 'react';
+import { useState } from 'react';
+import Dialogue from '../composants/Dialogue.jsx';
+import { ROLES } from '../lib/libelles.js';
 import { useSession } from '../lib/session.jsx';
-
-const ROLES = { editrice: 'Éditrice', lecture: 'Lecture seule' };
 
 export default function Reglages() {
   const { nom, role, seDeconnecter } = useSession();
-  const confirmation = useRef(null);
+  const [confirmer, setConfirmer] = useState(false);
 
   return (
     <>
@@ -16,22 +16,21 @@ export default function Reglages() {
         <p>
           {nom} · {ROLES[role]}
         </p>
-        <button type="button" className="bouton secondaire" onClick={() => confirmation.current.showModal()}>
+        <button type="button" className="bouton secondaire" onClick={() => setConfirmer(true)}>
           Se déconnecter
         </button>
       </section>
 
-      <dialog ref={confirmation} className="dialogue" aria-labelledby="titre-deconnexion">
-        <h2 id="titre-deconnexion">Se déconnecter de l'application ?</h2>
+      <Dialogue ouvert={confirmer} titre="Se déconnecter de l'application ?" onFermer={() => setConfirmer(false)}>
         <div className="dialogue-actions">
-          <button type="button" className="bouton secondaire" onClick={() => confirmation.current.close()}>
+          <button type="button" className="bouton secondaire" onClick={() => setConfirmer(false)}>
             Annuler
           </button>
           <button type="button" className="bouton danger" onClick={seDeconnecter}>
             Se déconnecter
           </button>
         </div>
-      </dialog>
+      </Dialogue>
     </>
   );
 }

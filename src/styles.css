@@ -369,3 +369,50 @@ h2 {
     max-width: 28rem;
   }
 }
+
+/* Message temporaire (« Tâche cochée — Annuler ») */
+.zone-annonce {
+  position: fixed;
+  z-index: 25;
+  left: 1rem;
+  right: 1rem;
+  bottom: calc(5rem + env(safe-area-inset-bottom));
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.annonce {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  max-width: 32rem;
+  padding: 0.5rem 0.5rem 0.5rem 1.25rem;
+  background: var(--encre);
+  color: #fff;
+  border-radius: var(--rayon);
+  box-shadow: 0 6px 24px rgb(0 0 0 / 0.2);
+  font-weight: 600;
+}
+
+.annonce:not(:has(button)) {
+  padding: 0.85rem 1.25rem;
+}
+
+.annonce .bouton.secondaire {
+  background: transparent;
+  color: #9fe0c9;
+  border-color: transparent;
+}
+
+.annonce-erreur {
+  background: var(--rouge);
+}
+
+@media (min-width: 900px) {
+  .zone-annonce {
+    left: 15rem;
+    bottom: 1.5rem;
+  }
+}

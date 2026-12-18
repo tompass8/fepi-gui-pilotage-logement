@@ -3,6 +3,7 @@ import { useSession } from './lib/session.jsx';
 import Navigation from './composants/Navigation.jsx';
 import Bandeau from './composants/Bandeau.jsx';
 import MiseAJour from './composants/MiseAJour.jsx';
+import Annonce from './composants/Annonce.jsx';
 import Connexion from './ecrans/Connexion.jsx';
 import PasAcces from './ecrans/PasAcces.jsx';
 import AttenteReseau from './ecrans/AttenteReseau.jsx';
@@ -39,6 +40,7 @@ export default function App() {
     <BrowserRouter>
       <Bandeau />
       <MiseAJour />
+      <Annonce />
       <Ecrans />
     </BrowserRouter>
   );
