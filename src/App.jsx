@@ -1,6 +1,8 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router';
 import { useSession } from './lib/session.jsx';
 import Navigation from './composants/Navigation.jsx';
+import Bandeau from './composants/Bandeau.jsx';
+import MiseAJour from './composants/MiseAJour.jsx';
 import Connexion from './ecrans/Connexion.jsx';
 import PasAcces from './ecrans/PasAcces.jsx';
 import Accueil from './ecrans/Accueil.jsx';
@@ -33,6 +35,8 @@ function Ecrans() {
 export default function App() {
   return (
     <BrowserRouter>
+      <Bandeau />
+      <MiseAJour />
       <Ecrans />
     </BrowserRouter>
   );
