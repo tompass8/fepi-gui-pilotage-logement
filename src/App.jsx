@@ -1,16 +1,39 @@
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router';
 import { useSession } from './lib/session.jsx';
+import Navigation from './composants/Navigation.jsx';
 import Connexion from './ecrans/Connexion.jsx';
 import PasAcces from './ecrans/PasAcces.jsx';
+import Accueil from './ecrans/Accueil.jsx';
+import FeuilleDeRoute from './ecrans/FeuilleDeRoute.jsx';
+import Programmes from './ecrans/Programmes.jsx';
+import Reglages from './ecrans/Reglages.jsx';
 
-export default function App() {
-  const { etat, nom } = useSession();
+function Ecrans() {
+  const { etat } = useSession();
 
   if (etat === 'chargement') return <p className="chargement">Chargement…</p>;
   if (etat === 'deconnectee') return <Connexion />;
   if (etat === 'sans_acces') return <PasAcces />;
   return (
-    <main className="contenu">
-      <h1>Bonjour {nom}</h1>
-    </main>
+    <div className="mise-en-page">
+      <Navigation />
+      <main className="contenu">
+        <Routes>
+          <Route path="/" element={<Accueil />} />
+          <Route path="/feuille-de-route" element={<FeuilleDeRoute />} />
+          <Route path="/programmes" element={<Programmes />} />
+          <Route path="/reglages" element={<Reglages />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </main>
+    </div>
+  );
+}
+
+export default function App() {
+  return (
+    <BrowserRouter>
+      <Ecrans />
+    </BrowserRouter>
   );
 }
