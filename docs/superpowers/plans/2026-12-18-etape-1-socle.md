@@ -31,7 +31,7 @@ firebase-tools 16.0.1, firebase-admin 14.7.0, vite-plugin-pwa 2.0.0, workbox-win
 - Aucun secret commité : `.gitignore` couvre `cle-service*.json`, `.env*.local`, `.emulateurs/`, `sauvegarde*.json`.
 - Commits : message en français, préfixe `feat:`/`test:`/`chore:`, terminé par
   `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
-- Prérequis machine : **Java 21** (la machine a Java 17 → Tom installe Temurin 21, voir Task 1 Step 1).
+- Prérequis machine : **Java 25** (la machine a Java 17 → Tom installe Temurin 21, voir Task 1 Step 1).
 
 ## Review Focus
 

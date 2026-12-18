@@ -115,7 +115,7 @@ complique le hors-ligne ; une appli Vite statique se charge une fois puis tourne
   que Vercel : un compte et un outil de moins. — *choix de Claude*
 - Tests : **Vitest** (calculs, format), **@firebase/rules-unit-testing** + émulateur (règles),
   contrôles visuels en navigateur automatisé (Playwright) aux deux tailles d'écran.
-  Prérequis : **Java 21** installé (l'émulateur Firestore en a besoin).
+  Prérequis : **Java 25** installé (exigé par firebase-tools 16) (l'émulateur Firestore en a besoin).
 - Versions figées dans `package.json` (pas de `^`), projet sous Git, aucun secret commité
   (la configuration Web Firebase n'est pas secrète ; la clé de compte de service des scripts l'est
   → `.gitignore`).

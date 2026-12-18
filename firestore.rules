@@ -1,0 +1,30 @@
+rules_version = '2';
+
+// Règles de sécurité. Tout ce qui n'est pas autorisé ici est refusé.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function connectee() {
+      return request.auth != null;
+    }
+
+    function ficheUtilisatrice() {
+      return /databases/$(database)/documents/utilisateurs/$(request.auth.uid);
+    }
+
+    // Connectée ET activée par Tom (fiche utilisateurs existante).
+    function autorisee() {
+      return connectee() && exists(ficheUtilisatrice());
+    }
+
+    function editrice() {
+      return autorisee() && get(ficheUtilisatrice()).data.role == 'editrice';
+    }
+
+    // Les fiches sont créées par Tom (script), jamais depuis l'appli.
+    match /utilisateurs/{uid} {
+      allow read: if connectee() && request.auth.uid == uid;
+      allow write: if false;
+    }
+  }
+}
