@@ -24,3 +24,14 @@ test("« aujourd'hui » suit Conakry, pas Paris", () => {
   expect(aujourdhuiConakry(new Date('2026-12-18T23:30:00Z'))).toBe('2026-12-18');
   expect(aujourdhuiConakry(new Date('2026-12-19T00:10:00Z'))).toBe('2026-12-19');
 });
+
+test("« aujourd'hui » ne dépend pas de la mise en forme du navigateur", async () => {
+  // Chrome 110 a brièvement affiché en-CA en « 12/18/2026 » : on ne doit pas s'y fier.
+  const { vi } = await import('vitest');
+  const espion = vi.spyOn(Intl.DateTimeFormat.prototype, 'format', 'get').mockReturnValue(() => '12/18/2026');
+  try {
+    expect(aujourdhuiConakry(new Date('2026-12-18T10:00:00Z'))).toBe('2026-12-18');
+  } finally {
+    espion.mockRestore();
+  }
+});

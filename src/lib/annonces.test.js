@@ -41,3 +41,11 @@ test("l'action « Annuler » est gardée", () => {
   annoncer('Tâche cochée', { action: { libelle: 'Annuler', faire } });
   expect(annonceCourante().action).toEqual({ libelle: 'Annuler', faire });
 });
+
+test("un message d'erreur reste affiché jusqu'à ce qu'on le ferme", () => {
+  annoncer('La modification n\'a pas pu être enregistrée. Réessayez.', { erreur: true });
+  vi.advanceTimersByTime(60000);
+  expect(annonceCourante()?.erreur).toBe(true);
+  fermerAnnonce();
+  expect(annonceCourante()).toBe(null);
+});

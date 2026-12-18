@@ -1,4 +1,5 @@
-// Un seul message temporaire à la fois (« Tâche cochée — Annuler »), affiché 5 secondes.
+// Un seul message à la fois (« Tâche cochée — Annuler »), affiché 5 secondes.
+// Un message d'erreur, lui, reste affiché jusqu'à ce qu'elle le ferme.
 import { useSyncExternalStore } from 'react';
 
 const DUREE = 5000;
@@ -20,7 +21,7 @@ export function annoncer(texte, { action, erreur = false } = {}) {
   clearTimeout(minuteur);
   compteur += 1;
   changer({ id: compteur, texte, action, erreur });
-  minuteur = setTimeout(() => changer(null), DUREE);
+  if (!erreur) minuteur = setTimeout(() => changer(null), DUREE);
 }
 
 export function fermerAnnonce() {

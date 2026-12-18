@@ -703,3 +703,8 @@ textarea {
   align-self: flex-start;
   margin-top: 0.5rem;
 }
+
+.annonce-erreur .bouton.secondaire {
+  color: #fff;
+  text-decoration: underline;
+}

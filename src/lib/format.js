@@ -18,8 +18,10 @@ const AFFICHAGE = new Intl.DateTimeFormat('fr-FR', {
   timeZone: 'UTC',
 });
 
+// On assemble année, mois et jour nous-mêmes : la mise en forme complète varie selon les navigateurs.
 export function aujourdhuiConakry(maintenant = new Date()) {
-  return AUJOURDHUI.format(maintenant);
+  const parties = Object.fromEntries(AUJOURDHUI.formatToParts(maintenant).map((p) => [p.type, p.value]));
+  return `${parties.year}-${parties.month}-${parties.day}`;
 }
 
 export function ajouterJours(dateIso, jours) {

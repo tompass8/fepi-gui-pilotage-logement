@@ -19,6 +19,11 @@ export default function Annonce() {
               {annonce.action.libelle}
             </button>
           )}
+          {annonce.erreur && !annonce.action && (
+            <button type="button" className="bouton secondaire" onClick={fermerAnnonce}>
+              Fermer
+            </button>
+          )}
         </div>
       )}
     </div>
