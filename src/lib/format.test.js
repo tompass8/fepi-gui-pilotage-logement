@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { ajouterJours, aujourdhuiConakry, ecartJours, formaterDate } from './format.js';
+import { ajouterJours, aujourdhuiConakry, ecartJours, formaterDate, formaterGNF, lireMontant } from './format.js';
 
 test('ajouter des jours à la date de début (échéances de la spec)', () => {
   expect(ajouterJours('2026-11-27', 30)).toBe('2026-12-27');
@@ -34,4 +34,23 @@ test("« aujourd'hui » ne dépend pas de la mise en forme du navigateur", async
   } finally {
     espion.mockRestore();
   }
+});
+
+// L'espace de Intl est insécable : on la normalise pour comparer.
+const n = (t) => t.replace(/\s/g, ' ');
+
+test('montants en francs guinéens', () => {
+  expect(n(formaterGNF(1500000))).toBe('1 500 000 GNF');
+  expect(n(formaterGNF(0))).toBe('0 GNF');
+});
+
+test('lecture des montants saisis', () => {
+  expect(lireMontant('')).toBe(null);
+  expect(lireMontant('1500000')).toBe(1500000);
+  expect(lireMontant('1 500 000')).toBe(1500000);
+  expect(lireMontant('1.500.000')).toBe(1500000);
+  expect(lireMontant(' 1 500 000 GNF ')).toBe(1500000);
+  expect(lireMontant('1 500 000')).toBe(1500000); // espace insécable copiée d'un affichage
+  expect(lireMontant('1,5 million')).toBeNaN();
+  expect(lireMontant('-5')).toBeNaN();
 });

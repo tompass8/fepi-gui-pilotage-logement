@@ -1,5 +1,14 @@
 import { expect, test } from 'vitest';
-import { avancementGlobal, avancementPhase, jalonsAtteints, phaseEnCours, prochainJalon } from './calculs.js';
+import {
+  avancementGlobal,
+  avancementPhase,
+  filtrerProgrammes,
+  jalonsAtteints,
+  phaseEnCours,
+  prochainJalon,
+  totauxInventaire,
+  villesConnues,
+} from './calculs.js';
 
 const T = [
   { phaseId: 'a', faite: true },
@@ -73,4 +82,43 @@ test('phase en cours : trou dans les dates → la prochaine qui commence', () =>
   ];
   expect(phaseEnCours(trou, [], 15).id).toBe('b');
   expect(phaseEnCours([], [], 5)).toBe(null);
+});
+
+const PR = [
+  { id: 'a', membre: 'Société Kaloum Habitat', nom: 'Les Palmiers', ville: 'Conakry', quartier: 'Kaloum', type: 'social', avancement: 'livre', nbLogements: 40, accesFemmes: true, accesJeunes: false, accesDiaspora: false },
+  { id: 'b', membre: 'Bâtir Guinée', nom: 'Cité Espoir', ville: 'Kindia', quartier: '', type: 'economique', avancement: 'en_construction', nbLogements: 120, accesFemmes: true, accesJeunes: true, accesDiaspora: false },
+  { id: 'c', membre: 'Immo Boké', nom: 'Résidence du Fleuve', ville: 'Boké', quartier: 'Centre', type: 'standing', avancement: 'en_projet', nbLogements: 15, accesFemmes: false, accesJeunes: false, accesDiaspora: true },
+];
+const ids = (l) => l.map((p) => p.id);
+
+test('recherche sans accents ni majuscules, tous les mots', () => {
+  expect(ids(filtrerProgrammes(PR, {}))).toEqual(['a', 'b', 'c']);
+  expect(ids(filtrerProgrammes(PR, { recherche: 'kaloum' }))).toEqual(['a']);
+  expect(ids(filtrerProgrammes(PR, { recherche: 'societe' }))).toEqual(['a']);
+  expect(ids(filtrerProgrammes(PR, { recherche: 'BATIR' }))).toEqual(['b']);
+  expect(ids(filtrerProgrammes(PR, { recherche: 'résidence fleuve' }))).toEqual(['c']);
+});
+
+test('filtres type, ville, accès, combinés', () => {
+  expect(ids(filtrerProgrammes(PR, { type: 'economique' }))).toEqual(['b']);
+  expect(ids(filtrerProgrammes(PR, { ville: 'Boké' }))).toEqual(['c']);
+  expect(ids(filtrerProgrammes(PR, { femmes: true, jeunes: true }))).toEqual(['b']);
+  expect(ids(filtrerProgrammes(PR, { avancement: 'livre', recherche: 'cite' }))).toEqual([]);
+});
+
+test("totaux de l'inventaire", () => {
+  const t = totauxInventaire(PR);
+  expect([t.programmes, t.logements, t.logementsLivres]).toEqual([3, 175, 40]);
+  expect(t.parType.economique).toEqual({ programmes: 1, logements: 120 });
+  expect(t.parType.moyen_standing).toEqual({ programmes: 0, logements: 0 });
+  expect(t.parAvancement.en_construction).toEqual({ programmes: 1, logements: 120 });
+  expect(totauxInventaire([]).logements).toBe(0);
+});
+
+test('villes connues, uniques et triées', () => {
+  expect(villesConnues([...PR, { ...PR[0], id: 'd' }, { ...PR[0], id: 'e', ville: '' }])).toEqual([
+    'Boké',
+    'Conakry',
+    'Kindia',
+  ]);
 });

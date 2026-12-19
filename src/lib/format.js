@@ -35,3 +35,28 @@ export function ecartJours(depuisIso, jusquaIso) {
 export function formaterDate(dateIso) {
   return AFFICHAGE.format(versDate(dateIso));
 }
+
+const NOMBRE = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 0 });
+
+export function formaterNombre(nombre) {
+  return NOMBRE.format(nombre);
+}
+
+export function formaterGNF(montant) {
+  return `${NOMBRE.format(montant)} GNF`;
+}
+
+// Montant saisi : vide → null ; « 1 500 000 », « 1.500.000 », « 1500000 GNF » → 1500000 ; sinon NaN.
+export function lireMontant(texte) {
+  const nettoye = texte.replace(/gnf/gi, '').replace(/[\s.]/g, '');
+  if (nettoye === '') return null;
+  if (!/^\d+$/.test(nettoye)) return NaN;
+  return Number(nettoye);
+}
+
+export function sansAccents(texte) {
+  return texte
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
+}
