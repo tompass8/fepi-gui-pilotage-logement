@@ -116,5 +116,46 @@ service cloud.firestore {
       allow update: if editrice() && horodatee() && jalonValide();
       allow delete: if editrice();
     }
+
+    // ---------- Inventaire des programmes ----------
+
+    function montantOuNull(valeur) {
+      return valeur == null || (valeur is int && valeur >= 0 && valeur <= 1000000000000);
+    }
+
+    function programmeValide() {
+      let d = donnees();
+      return d.keys().hasOnly([
+          'membre', 'nom', 'ville', 'quartier', 'type', 'nbLogements', 'prixMin', 'prixMax', 'avancement',
+          'financement', 'dateLivraison', 'accesFemmes', 'accesJeunes', 'accesDiaspora', 'contact', 'remarques',
+          'exemple', 'creeLe', 'modifieLe'])
+        && d.keys().hasAll(['membre', 'nom', 'ville', 'type', 'nbLogements', 'avancement'])
+        && texte(d.membre, 1, 120)
+        && texte(d.nom, 1, 120)
+        && texte(d.ville, 1, 80)
+        && texte(d.get('quartier', ''), 0, 80)
+        && d.type in ['social', 'economique', 'moyen_standing', 'standing']
+        && d.avancement in ['en_projet', 'terrain_acquis', 'en_construction', 'livre']
+        && d.nbLogements is int && d.nbLogements >= 1 && d.nbLogements <= 100000
+        && montantOuNull(d.get('prixMin', null))
+        && montantOuNull(d.get('prixMax', null))
+        && (d.get('prixMin', null) == null || d.get('prixMax', null) == null || d.prixMin <= d.prixMax)
+        && (d.get('dateLivraison', null) == null
+            || (d.dateLivraison is string && d.dateLivraison.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')))
+        && d.get('accesFemmes', false) is bool
+        && d.get('accesJeunes', false) is bool
+        && d.get('accesDiaspora', false) is bool
+        && texte(d.get('financement', ''), 0, 200)
+        && texte(d.get('contact', ''), 0, 200)
+        && texte(d.get('remarques', ''), 0, 2000)
+        && d.get('exemple', false) is bool;
+    }
+
+    match /programmes/{id} {
+      allow read: if autorisee();
+      allow create: if editrice() && horodatee() && donnees().creeLe == request.time && programmeValide();
+      allow update: if editrice() && horodatee() && programmeValide();
+      allow delete: if editrice();
+    }
   }
 }
