@@ -20,6 +20,7 @@ La première fois seulement, pendant que les émulateurs tournent :
 
 ```
 npm run init-donnees   # crée la feuille de route préremplie (refuse si elle existe déjà)
+npm run exemples       # facultatif : 6 programmes d'exemple, supprimables dans Réglages
 npm run creer-compte -- --email halimatou@exemple.gn --mot-de-passe Logement2026 --nom Halimatou --role editrice
 ```
 

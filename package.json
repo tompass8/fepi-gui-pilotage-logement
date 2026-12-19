@@ -12,6 +12,7 @@
     "test:regles": "firebase emulators:exec --only firestore --project demo-pilotage-logement \"vitest run --no-file-parallelism tests/regles\"",
     "creer-compte": "node scripts/creer-compte.js",
     "init-donnees": "node scripts/init-donnees.js",
+    "exemples": "node scripts/exemples.js",
     "icones": "pwa-assets-generator --preset minimal-2023 public/icone.svg"
   },
   "dependencies": {

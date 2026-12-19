@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import Dialogue from '../composants/Dialogue.jsx';
 import { annoncer } from '../lib/annonces.js';
-import { changerDateDebut, useMission } from '../lib/donnees.js';
+import { changerDateDebut, supprimerExemples, useExemples, useMission } from '../lib/donnees.js';
 import { ecartJours, formaterDate } from '../lib/format.js';
 import { ROLES } from '../lib/libelles.js';
 import { useSession } from '../lib/session.jsx';
@@ -77,6 +77,43 @@ function BlocMission() {
   );
 }
 
+function BlocExemples() {
+  const { estEditrice } = useSession();
+  const ids = useExemples();
+  const [confirmer, setConfirmer] = useState(false);
+
+  if (!estEditrice || ids.length === 0) return null;
+  const n = ids.length;
+  const programmes = n > 1 ? `${n} programmes d'exemple` : "1 programme d'exemple";
+
+  function valider() {
+    supprimerExemples(ids);
+    annoncer("Les programmes d'exemple ont été supprimés.");
+    setConfirmer(false);
+  }
+
+  return (
+    <section className="carte bloc">
+      <h2>Données d'exemple</h2>
+      <p>{programmes} {n > 1 ? 'sont affichés' : 'est affiché'} dans l'inventaire pour vous aider à le découvrir.</p>
+      <button type="button" className="bouton secondaire" onClick={() => setConfirmer(true)}>
+        Supprimer les données d'exemple
+      </button>
+      <Dialogue ouvert={confirmer} titre={`Supprimer les ${programmes} ?`} onFermer={() => setConfirmer(false)}>
+        <p>Vos propres programmes ne seront pas touchés.</p>
+        <div className="dialogue-actions">
+          <button type="button" className="bouton secondaire" onClick={() => setConfirmer(false)}>
+            Annuler
+          </button>
+          <button type="button" className="bouton danger" onClick={valider}>
+            Supprimer
+          </button>
+        </div>
+      </Dialogue>
+    </section>
+  );
+}
+
 export default function Reglages() {
   const { nom, role, seDeconnecter } = useSession();
   const [confirmer, setConfirmer] = useState(false);
@@ -86,6 +123,7 @@ export default function Reglages() {
       <h1>Réglages</h1>
 
       <BlocMission />
+      <BlocExemples />
 
       <section className="carte bloc">
         <h2>Mon compte</h2>
