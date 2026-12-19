@@ -9,7 +9,9 @@ import PasAcces from './ecrans/PasAcces.jsx';
 import AttenteReseau from './ecrans/AttenteReseau.jsx';
 import Accueil from './ecrans/Accueil.jsx';
 import FeuilleDeRoute from './ecrans/feuille-de-route/FeuilleDeRoute.jsx';
-import Programmes from './ecrans/Programmes.jsx';
+import Programmes from './ecrans/programmes/Programmes.jsx';
+import FicheProgramme from './ecrans/programmes/FicheProgramme.jsx';
+import FormulaireProgramme from './ecrans/programmes/FormulaireProgramme.jsx';
 import Reglages from './ecrans/Reglages.jsx';
 
 function Ecrans() {
@@ -27,6 +29,9 @@ function Ecrans() {
           <Route path="/" element={<Accueil />} />
           <Route path="/feuille-de-route" element={<FeuilleDeRoute />} />
           <Route path="/programmes" element={<Programmes />} />
+          <Route path="/programmes/nouveau" element={<FormulaireProgramme />} />
+          <Route path="/programmes/:id" element={<FicheProgramme />} />
+          <Route path="/programmes/:id/modifier" element={<FormulaireProgramme />} />
           <Route path="/reglages" element={<Reglages />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
