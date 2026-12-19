@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router';
 import Dialogue from '../../composants/Dialogue.jsx';
 import { annoncer } from '../../lib/annonces.js';
-import { supprimer, useListe } from '../../lib/donnees.js';
+import { supprimer, useDocument } from '../../lib/donnees.js';
 import { formaterDate, formaterNombre } from '../../lib/format.js';
 import { ACCES, AVANCEMENTS_PROGRAMME, TYPES_PROGRAMME } from '../../lib/libelles.js';
 import { useSession } from '../../lib/session.jsx';
@@ -22,7 +22,7 @@ export default function FicheProgramme() {
   const { search } = useLocation();
   const naviguer = useNavigate();
   const { estEditrice } = useSession();
-  const { elements, chargee } = useListe('programmes', 'nom');
+  const { etat, donnees: p } = useDocument('programmes', id);
   const [confirmer, setConfirmer] = useState(false);
 
   const retour = (
@@ -31,9 +31,16 @@ export default function FicheProgramme() {
     </Link>
   );
 
-  if (!chargee) return <p className="a-venir">Chargement…</p>;
-  const p = elements.find((x) => x.id === id);
-  if (!p) {
+  if (etat === 'chargement') return <p className="a-venir">Chargement…</p>;
+  if (etat === 'erreur') {
+    return (
+      <>
+        {retour}
+        <p className="message erreur">Impossible d'afficher ce programme. Réessayez plus tard.</p>
+      </>
+    );
+  }
+  if (etat === 'introuvable') {
     return (
       <>
         {retour}

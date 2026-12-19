@@ -54,3 +54,15 @@ test('lecture des montants saisis', () => {
   expect(lireMontant('1,5 million')).toBeNaN();
   expect(lireMontant('-5')).toBeNaN();
 });
+
+test('un point qui ne sépare pas des milliers est refusé (2.5 ne devient pas 25 GNF)', () => {
+  expect(lireMontant('2.5')).toBeNaN();
+  expect(lireMontant('1.50.000')).toBeNaN();
+  expect(lireMontant('1500.000')).toBeNaN();
+  expect(lireMontant('12.500.000')).toBe(12500000);
+});
+
+test("l'abréviation FG est acceptée comme GNF", () => {
+  expect(lireMontant('1.500.000 FG')).toBe(1500000);
+  expect(lireMontant('750 000 fg')).toBe(750000);
+});

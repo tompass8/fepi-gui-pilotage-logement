@@ -46,12 +46,16 @@ export function formaterGNF(montant) {
   return `${NOMBRE.format(montant)} GNF`;
 }
 
-// Montant saisi : vide → null ; « 1 500 000 », « 1.500.000 », « 1500000 GNF » → 1500000 ; sinon NaN.
+// Montant saisi : vide → null ; « 1 500 000 », « 1.500.000 », « 1500000 GNF » ou « … FG » → 1500000 ;
+// sinon NaN. Un point doit séparer des milliers : « 2.5 » est refusé (et ne devient pas 25).
 export function lireMontant(texte) {
-  const nettoye = texte.replace(/gnf/gi, '').replace(/[\s.]/g, '');
-  if (nettoye === '') return null;
-  if (!/^\d+$/.test(nettoye)) return NaN;
-  return Number(nettoye);
+  const sansDevise = texte.trim().replace(/\s*(gnf|fg)$/i, '');
+  const sansEspaces = sansDevise.replace(/\s/g, '');
+  if (sansEspaces === '') return null;
+  if (sansEspaces.includes('.') && !/^\d{1,3}(\.\d{3})+$/.test(sansEspaces)) return NaN;
+  const chiffres = sansEspaces.replace(/\./g, '');
+  if (!/^\d+$/.test(chiffres)) return NaN;
+  return Number(chiffres);
 }
 
 export function sansAccents(texte) {

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router';
 import { annoncer } from '../../lib/annonces.js';
-import { ajouter, modifier, useListe } from '../../lib/donnees.js';
+import { ajouter, modifier, useDocument } from '../../lib/donnees.js';
 import { formaterNombre, lireMontant } from '../../lib/format.js';
 import { ACCES, AVANCEMENTS_PROGRAMME, TYPES_PROGRAMME } from '../../lib/libelles.js';
 import { useSession } from '../../lib/session.jsx';
@@ -47,14 +47,18 @@ function versDonnees(f) {
 export default function FormulaireProgramme() {
   const { id } = useParams();
   const { estEditrice } = useSession();
-  const { elements, chargee } = useListe('programmes', 'nom');
 
   if (!estEditrice) return <Navigate to={id ? `/programmes/${id}` : '/programmes'} replace />;
   if (!id) return <Formulaire />;
-  if (!chargee) return <p className="a-venir">Chargement…</p>;
-  const programme = elements.find((x) => x.id === id);
-  if (!programme) return <Navigate to={`/programmes/${id}`} replace />;
-  return <Formulaire programme={programme} />;
+  return <Modification id={id} />;
+}
+
+function Modification({ id }) {
+  const { etat, donnees } = useDocument('programmes', id);
+  if (etat === 'chargement') return <p className="a-venir">Chargement…</p>;
+  // Introuvable ou illisible : la fiche affiche le bon message.
+  if (etat !== 'present') return <Navigate to={`/programmes/${id}`} replace />;
+  return <Formulaire programme={donnees} />;
 }
 
 function Formulaire({ programme }) {

@@ -15,6 +15,7 @@ import {
 } from 'firebase/firestore';
 import { db } from '../firebase.js';
 import { ecrire } from './ecriture.js';
+import { etatDocument } from './etatDocument.js';
 
 export function useMission() {
   const [etat, setEtat] = useState({ dateDebut: null, chargee: false });
@@ -48,6 +49,26 @@ export function useListe(nom, tri = 'ordre') {
     [nom, tri],
   );
   return etat;
+}
+
+// Un seul document, lu en direct (cache d'abord). Renvoie { etat, donnees }.
+export function useDocument(nom, id) {
+  const [lecture, setLecture] = useState(undefined);
+  useEffect(() => {
+    setLecture(undefined);
+    return onSnapshot(
+      doc(db, nom, id),
+      { includeMetadataChanges: true },
+      (snap) =>
+        setLecture({
+          existe: snap.exists(),
+          depuisCache: snap.metadata.fromCache,
+          donnees: snap.exists() ? { id: snap.id, ...snap.data() } : null,
+        }),
+      () => setLecture({ erreur: true }),
+    );
+  }, [nom, id]);
+  return { etat: etatDocument(lecture), donnees: lecture?.donnees ?? null };
 }
 
 // Renvoie l'identifiant du nouveau document (créé tout de suite, même hors ligne).
